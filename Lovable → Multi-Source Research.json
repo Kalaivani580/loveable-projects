@@ -1,0 +1,778 @@
+{
+  "name": "Lovable → Multi-Source Research",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "Lovable → Multi-Source Research",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        32,
+        0
+      ],
+      "id": "3991d07f-5e69-425c-9b6b-41bb9296bad5",
+      "name": "Webhook",
+      "webhookId": "36e39c58-3936-406e-9164-067b6ae626ec"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2f8f47f7-8476-49e1-9f82-0ac5a409b803",
+              "name": "topic",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "373777ae-d54f-4f16-81d0-8807c4a4819a",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "path": "cb6243f4-023e-41bb-b76d-a22cf7ab63d6"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        544,
+        -1168
+      ],
+      "id": "3ce17e16-a65a-4222-90ff-63cf9c59a2d6",
+      "name": "MCP Server Trigger",
+      "webhookId": "cb6243f4-023e-41bb-b76d-a22cf7ab63d6"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        864,
+        -848
+      ],
+      "id": "1f0a9400-ff12-4b66-bf11-939485aba21a",
+      "name": "SerpAPI",
+      "credentials": {
+        "serpApi": {
+          "id": "EnS1t8eHXDOPwEHK",
+          "name": "Carlin SerpAPI "
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        -928
+      ],
+      "id": "5de60eef-f096-4425-beea-c9774cfbc76f",
+      "name": "Wikipedia"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('URL', ``, 'string') }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "=X-API-KEY",
+              "value": "=bc1c5d30303a1b2128fd5450ebbe2ebedf1e522ab9fe6f256312023b9022cbb8"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Name', ``, 'string') }}",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        432,
+        -960
+      ],
+      "id": "37cf8e0a-c377-44ac-bc22-6f80c4e710e3",
+      "name": "Serp",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "url": "=https://en.wikipedia.org/api/rest_v1/page/summary/{{$json[\"topic\"]}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        592,
+        -848
+      ],
+      "id": "18f50ec7-60c5-44d9-b64e-44f1d81f1158",
+      "name": "wikipedia",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "url": "=https://newsapi.org/v2/everything?q={{$json[\"topic\"]}}&apiKey=f5fdf62dce7043aa9137f702c9d9fb6c",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        -896
+      ],
+      "id": "640bfe54-c6d7-4553-a907-41862fcaf99a",
+      "name": "arXiv API",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "url": "=http://export.arxiv.org/api/query?search_query=all:{{$json[\"topic\"]}}&start=0&max_results=5",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        736,
+        -816
+      ],
+      "id": "2cad1612-57a7-43eb-b801-bb57ff937bfe",
+      "name": "News API",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Research the topic: {{ $json.topic }}\n\nCall Serp for general search.\n\nCall Wikipedia for a factual summary.\n\nCall arXiv API for academic papers.\n\nCall News API for the latest news.\nMerge the information and produce a single, concise summary.\nInclude at least 5 reliable sources in the sources array.",
+        "options": {
+          "systemMessage": "You are a helpful assistant, \nYou are an AI Agent connected to an MCP Server with tools for Serp, Wikipedia, arXiv API, and News API.\nWhen given a research topic, you will:\n\nUse the Serp tool for general search results.\n\nUse the Wikipedia tool for a concise encyclopedic overview.\n\nUse the arXiv API tool for academic and research papers.\n\nUse the News API tool for recent news articles and blogs.\nCollect data from all four tools in parallel.\nThen, merge and summarize the results in clear, factual language.\nIf there are contradictions, note them in the output.\nAlways return your final response as structured JSON with keys:\n\n{\n  \"topic\": \"string\",\n  \"summary\": \"string\",\n  \"sources\": [\"string\"]\n}\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "c8dc99d0-0f13-4708-bf46-6af89abbb34e",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        288,
+        224
+      ],
+      "id": "9a5c38df-79f9-427d-a8a4-397f6647043b",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "DKWpMKNgyCvt4OXT",
+          "name": "Carlin "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "telegram_"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        432,
+        208
+      ],
+      "id": "fdf5532e-d7c3-4432-9725-2a94b26fd29e",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Merge results from all input branches into one array\nconst merged = $input.all().map(item => item.json);\n\n// Return as a single array\nreturn [{ json: { merged } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        768,
+        0
+      ],
+      "id": "d153c888-7ca4-4984-86a8-c365ca738382",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "sendTo": "=carlingenai@gmail.com",
+        "subject": "Your Blog is Live!",
+        "emailType": "text",
+        "message": "=Hi {{$json[\"userName\"] || \"there\"}},  Your blog on {{ $('Telegram Trigger').item.json.message.text }} has just been published.  Read it here: {{ $json.message.content }}  Cheers, Your Carlin and team\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1696,
+        112
+      ],
+      "id": "15427c93-f44a-4522-b766-d62e832acbee",
+      "name": "Send a message",
+      "webhookId": "09bb77f4-4e03-45bc-82e1-da8a71d219fb",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qtT2UuiEW1mz2Tpv",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1QCF6dJz3IiIUpdP39u54ejU_zTtujDB5hBgx7SHttkE",
+          "mode": "list",
+          "cachedResultName": "Blog generator",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1QCF6dJz3IiIUpdP39u54ejU_zTtujDB5hBgx7SHttkE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1QCF6dJz3IiIUpdP39u54ejU_zTtujDB5hBgx7SHttkE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ok",
+              "displayName": "ok",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "threadId",
+              "displayName": "threadId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "labelIds",
+              "displayName": "labelIds",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1920,
+        -16
+      ],
+      "id": "64b29cbb-777c-4d1a-9f45-e0aa12c45151",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GoF0G4eHo4ZCwlSq",
+          "name": "carlin"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        576,
+        688
+      ],
+      "id": "2293d266-1783-4931-8771-6f19c13b5970",
+      "name": "Telegram Trigger",
+      "webhookId": "6886bae8-bdaa-44e5-af32-c758e38831c7",
+      "credentials": {
+        "telegramApi": {
+          "id": "E5qWBsaikRNW7kAB",
+          "name": "Carlin telegram"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        544,
+        208
+      ],
+      "id": "6d613ae1-8ec3-4588-8b20-ed17257743ed",
+      "name": "SerpAPI1",
+      "credentials": {
+        "serpApi": {
+          "id": "EnS1t8eHXDOPwEHK",
+          "name": "Carlin SerpAPI "
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        656,
+        208
+      ],
+      "id": "3ac99939-5853-46af-996e-ee5cf7549a58",
+      "name": "Wikipedia1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        704
+      ],
+      "id": "ed5c74b3-4509-411c-b326-da18bbf3b825",
+      "name": "DeepSeek Chat Model",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "00t9vgiijLOrmtSo",
+          "name": "Carlin"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        752,
+        720
+      ],
+      "id": "c48d3009-d9cb-4c28-9a31-aa24867ad15f",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "DKWpMKNgyCvt4OXT",
+          "name": "Carlin "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Summarize the following text in 3–4 sentences:\n{{ $json.merged[0].output }}\n"
+            },
+            {
+              "content": "You are a helpful assistant that summarizes text clearly and concisely.\n",
+              "role": "system"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "fa76f759-b585-4654-9ffe-34047eff2f37",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "DKWpMKNgyCvt4OXT",
+          "name": "Carlin "
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://image.pollinations.ai/prompt/{{ $json.message.content }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1392,
+        0
+      ],
+      "id": "af7c5187-e17b-4f41-b722-ec8f05c830e2",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1680,
+        -96
+      ],
+      "id": "04502caf-7b8e-4f22-a7c8-e2f57b9484ce",
+      "name": "Send a photo message",
+      "webhookId": "58baa9e8-faad-4c5b-9d6c-3bad487908a3",
+      "credentials": {
+        "telegramApi": {
+          "id": "E5qWBsaikRNW7kAB",
+          "name": "Carlin telegram"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        960,
+        704
+      ],
+      "id": "98e42c29-b6a6-4e53-8669-cdfbb076b2fd",
+      "name": "Generate an image1",
+      "credentials": {
+        "openAiApi": {
+          "id": "DKWpMKNgyCvt4OXT",
+          "name": "Carlin "
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SerpAPI": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Serp": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "arXiv API": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "News API": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        []
+      ]
+    },
+    "SerpAPI1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a photo message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a photo message": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "04668f3e-9670-4051-9a77-52ff26d4106f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "54dbc66184e2a222d81f6d95e3488a225e3af061ade86f4b33c3a400262f16f7"
+  },
+  "id": "zCiIzlXN0KDZ2oza",
+  "tags": []
+}
